@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman Ujian</title>
+<style>
+:root{--biru:#2f8fc4;--muda:#5bb8e6;--pink:#d23a82;--err:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;color:#2b3640;background:#fff}
+.wrap{flex:1;display:grid;grid-template-columns:1fr 1fr}
+.kiri{display:flex;flex-direction:column;justify-content:center;padding:40px 12%;min-height:560px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);
+ border-radius:0 50% 50% 0/0 55% 55% 0;
+ background:linear-gradient(rgba(70,170,230,.62),rgba(70,170,230,.62)),url(latar.jpg) center/cover var(--muda)}
+.kiri h1{margin:0;font-size:2.5rem;line-height:1.15}
+.kiri p{margin:.3em 0 0;font-size:1.15rem;font-weight:700}
+.kanan{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;overflow:hidden}
+.blob{position:absolute;top:-40px;right:-70px;width:340px;height:210px;background:linear-gradient(90deg,#d9f1ff,#9fdcff);border-radius:45% 55% 40% 60%}
+.judul{position:relative;margin:0 0 14px;color:var(--biru);font-size:1.25rem;font-weight:700}
+.card{position:relative;width:100%;max-width:440px;padding:28px 32px 32px;background:#fff;border:1px solid #dde5ea;border-radius:6px}
+.logo{display:block;margin:0 auto 18px;max-width:100%;max-height:64px}
+label{display:block;margin:16px 0 6px;font-size:.9rem;font-weight:700}
+select,input{width:100%;padding:11px 12px;font:inherit;color:#1d2830;background:#e8eefc;border:1px solid #d0d9e4;border-radius:4px}
+input{text-transform:uppercase;letter-spacing:.08em}
+select:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid var(--biru);outline-offset:2px}
+.tip{margin:10px 0 0;font-size:.85rem;color:#5b6b74}
+.btn{width:100%;margin-top:20px;padding:12px;font:inherit;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--pink);border:0;border-radius:4px;cursor:pointer}
+.btn:hover{filter:brightness(.92)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.err{min-height:1.3em;margin:10px 0 0;font-size:.9rem;color:var(--err)}
+#blok{display:none;text-align:center}
+#blok h2{margin:.2em 0 .4em;font-size:1.1rem}
+footer{padding:30px 12px;text-align:center;font-size:.8rem;color:#fff;background:var(--biru)}
+@media(max-width:800px){
+ .wrap{grid-template-columns:1fr}
+ .kiri{min-height:210px;padding:32px 24px;text-align:center;border-radius:0 0 50% 50%/0 0 28% 28%}
+ .kiri h1{font-size:1.9rem}
+ .kanan{padding:28px 16px 40px}
+ .blob{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="kiri">
+    <h1>Selamat Datang,</h1>
+    <p>di Halaman Penilaian Sumatif Akhir Semester<br>SMP Al-Fath BSD</p>
+  </section>
+
+  <section class="kanan">
+    <div class="blob" aria-hidden="true"></div>
+    <h2 class="judul">LOGIN UJIAN</h2>
+    <div class="card">
+      <img class="logo" src="logo.png" alt="Logo sekolah" onerror="this.remove()">
+
+      <form id="isi" autocomplete="off">
+        <div id="kelasWrap">
+          <label for="kelas">Kelas</label>
+          <select id="kelas"><option value="" disabled selected>Pilih kelas</option></select>
+        </div>
+
+        <label for="mapel">Mata pelajaran</label>
+        <select id="mapel" required><option value="" disabled selected>Pilih mata pelajaran</option></select>
+
+        <label for="kode">Kode akses</label>
+        <input id="kode" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <p class="tip">Kode akses diumumkan pengawas saat ujian dimulai.</p>
+
+        <button class="btn" type="submit" id="masuk">MASUK</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+
+      <div id="blok">
+        <h2>Buka lewat Safe Exam Browser</h2>
+        <p>Halaman ini hanya bisa dipakai di dalam Safe Exam Browser. Tutup browser ini, lalu buka file ujian (.seb) dari pengawas.</p>
+        <p class="tip" id="uainfo"></p>
+      </div>
+    </div>
+  </section>
+</div>
+<footer>Copyright &copy; Al-Fath School Indonesia</footer>
+
+<script>
+/* ===== PENGATURAN ===== */
+const NAMA_SEKOLAH = "SMP Al-Fath BSD";  // ganti dengan nama sekolah
+const WAJIB_SEB = true;   // ubah ke false hanya saat uji coba di browser biasa
+const UA_IZIN = ["SEB", "cbt-exam-browser"];  // kata penanda browser ujian yang diizinkan (tambahkan penanda aplikasi kiosk Android di sini)
+
+/* Tempel hasil dari alat-enkripsi.html di sini (ganti contoh di bawah) */
+const MAPEL = [
+  {n:"Ilmu Pengetahuan Alam", d:"SzSEkpQ7VhOvcxxzYy7zTw==.Altm2XUgYC7r768v.GF56Bl0APiuPZMGEaDSXwbwNut5t49nbxxJnksO20rz+rX7NIe30rmBNXtgMmcQL2MaJ"},
+  {n:"Bahasa Inggris", d:"E59Px5b7OcSakQxRHWhC0A==.7OYMtehUmdf1h4B0.ISJEG/swurVCdtobxFOWwORaUrg6NPOjlRouau099ge33fRl97k6jj6kWv7tuq2Ma433"},
+];
+/* ====================== */
+
+document.querySelectorAll('.ns').forEach(e => e.textContent = NAMA_SEKOLAH);
+document.title = 'Ujian ' + NAMA_SEKOLAH;
+
+const enc = new TextEncoder();
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function kunci(kode, salt){
+  const m = await crypto.subtle.importKey('raw', enc.encode(kode), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:200000, hash:'SHA-256'}, m,
+    {name:'AES-GCM', length:256}, false, ['decrypt']);
+}
+async function buka(data, kode){
+  const [s, i, c] = data.split('.').map(unb64);
+  const k = await kunci(kode.trim().toUpperCase(), s);
+  const out = await crypto.subtle.decrypt({name:'AES-GCM', iv:i}, k, c);
+  return new TextDecoder().decode(out);
+}
+
+const ua = navigator.userAgent.toLowerCase();
+if (WAJIB_SEB && !UA_IZIN.some(k => ua.includes(k.toLowerCase()))){
+  document.getElementById('isi').style.display = 'none';
+  document.getElementById('blok').style.display = 'block';
+  document.getElementById('uainfo').textContent = 'Info perangkat: ' + navigator.userAgent;
+} else {
+  const kode = document.getElementById('kode'), err = document.getElementById('err'), tombol = document.getElementById('masuk');
+  const sel = document.getElementById('mapel'), kel = document.getElementById('kelas');
+  const daftarKelas = [...new Set(MAPEL.filter(m => m.k).map(m => String(m.k)))].sort();
+  const isiMapel = k => {
+    sel.length = 1; sel.selectedIndex = 0;
+    MAPEL.forEach((m, n) => { if (!daftarKelas.length || !m.k || String(m.k) === k) sel.add(new Option(m.n, n)); });
+  };
+  if (daftarKelas.length){
+    daftarKelas.forEach(k => kel.add(new Option('Kelas ' + k, k)));
+    kel.onchange = () => { isiMapel(kel.value); err.textContent = ''; };
+  } else { document.getElementById('kelasWrap').style.display = 'none'; isiMapel(''); }
+  document.getElementById('isi').onsubmit = async e => {
+    e.preventDefault();
+    if (daftarKelas.length && kel.value === ''){ err.textContent = 'Pilih kelas terlebih dahulu.'; return; }
+    if (sel.value === ''){ err.textContent = 'Pilih mata pelajaran terlebih dahulu.'; return; }
+    if (!kode.value.trim()){ err.textContent = 'Isi kode akses terlebih dahulu.'; return; }
+    tombol.disabled = true; err.textContent = 'Memeriksa kode...';
+    try { location.href = await buka(MAPEL[+sel.value].d, kode.value); }
+    catch (x) { err.textContent = 'Kode akses salah. Periksa kembali kode dari pengawas.'; tombol.disabled = false; }
+  };
+}
+</script>
+</body>
+</html>
